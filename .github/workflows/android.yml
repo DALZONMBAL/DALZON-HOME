@@ -7,6 +7,9 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,9 +27,34 @@ jobs:
           gradle-version: '8.9'
       - name: Build debug APK
         run: gradle assembleDebug
-      - name: Upload APK
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: DALZON-HOME-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Prepare persistent signing key
+        if: ${{ github.event_name != 'pull_request' && secrets.DALZON_KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.DALZON_KEYSTORE_BASE64 }}
+        run: |
+          mkdir -p app/signing
+          echo "$KEYSTORE_BASE64" | base64 --decode > app/signing/dalzon-home-upload.jks
+
+      - name: Build signed release APK
+        if: ${{ github.event_name != 'pull_request' && secrets.DALZON_KEYSTORE_BASE64 != '' && secrets.DALZON_KEYSTORE_PASSWORD != '' && secrets.DALZON_KEY_ALIAS != '' && secrets.DALZON_KEY_PASSWORD != '' }}
+        env:
+          DALZON_KEYSTORE_PATH: signing/dalzon-home-upload.jks
+          DALZON_KEYSTORE_PASSWORD: ${{ secrets.DALZON_KEYSTORE_PASSWORD }}
+          DALZON_KEY_ALIAS: ${{ secrets.DALZON_KEY_ALIAS }}
+          DALZON_KEY_PASSWORD: ${{ secrets.DALZON_KEY_PASSWORD }}
+        run: gradle assembleRelease
+
+      - name: Upload signed release APK
+        if: ${{ github.event_name != 'pull_request' && secrets.DALZON_KEYSTORE_BASE64 != '' && secrets.DALZON_KEYSTORE_PASSWORD != '' && secrets.DALZON_KEY_ALIAS != '' && secrets.DALZON_KEY_PASSWORD != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: DALZON-HOME-update-apk
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
