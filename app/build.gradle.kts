@@ -11,12 +11,27 @@ android {
         applicationId = "com.dalzon.home"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
+    }
+    signingConfigs {
+        create("release") {
+            val storeFilePath = System.getenv("DALZON_KEYSTORE_PATH")
+            if (!storeFilePath.isNullOrBlank()) {
+                storeFile = file(storeFilePath)
+                storePassword = System.getenv("DALZON_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("DALZON_KEY_ALIAS")
+                keyPassword = System.getenv("DALZON_KEY_PASSWORD")
+            }
+        }
     }
     buildTypes {
         release {
             isMinifyEnabled = false
+            val hasSigningKey = !System.getenv("DALZON_KEYSTORE_PATH").isNullOrBlank()
+            if (hasSigningKey) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
