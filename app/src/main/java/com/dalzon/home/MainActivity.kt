@@ -9,6 +9,9 @@ import android.widget.ImageView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Wifi
@@ -43,10 +47,12 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val Night = Color(0xFF07111F)
-private val Panel = Color(0xFF101F32)
-private val Cyan = Color(0xFF54D8E8)
-private val Muted = Color(0xFF91A7BC)
+private val BackgroundTop = Color(0xFF10253B)
+private val BackgroundBottom = Color(0xFF050B14)
+private val SurfaceGlass = Color(0xFF14263A)
+private val Accent = Color(0xFF63E3EA)
+private val AccentBlue = Color(0xFF5598FF)
+private val TextMuted = Color(0xFF91A7BC)
 
 data class LaunchableApp(val label: String, val packageName: String, val icon: Drawable)
 
@@ -61,7 +67,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun DalzonHomeTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = darkColorScheme(primary = Cyan, background = Night, surface = Panel),
+        colorScheme = darkColorScheme(
+            primary = Accent, secondary = AccentBlue, background = BackgroundBottom,
+            surface = SurfaceGlass, onPrimary = Color(0xFF06131D),
+            onBackground = Color.White, onSurface = Color.White
+        ),
         content = content
     )
 }
@@ -98,108 +108,170 @@ private fun HomeScreen() {
     }
 
     val visibleApps = apps.filter { it.label.contains(query, ignoreCase = true) }
-    val shownApps = if (showAll || query.isNotEmpty()) visibleApps else visibleApps.take(4)
+    val shownApps = if (showAll || query.isNotEmpty()) visibleApps else visibleApps.take(8)
     val dateText = remember(clock) {
-        SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(clock).replaceFirstChar { it.uppercase() }
+        SimpleDateFormat("EEEE, d MMMM yyyy", Locale.getDefault()).format(clock).replaceFirstChar { it.uppercase() }
     }
     val timeText = remember(clock) { SimpleDateFormat("HH:mm", Locale.getDefault()).format(clock) }
+    val greeting = remember(clock) {
+        val hour = SimpleDateFormat("H", Locale.getDefault()).format(clock).toIntOrNull() ?: 12
+        when (hour) { in 5..11 -> "BONJOUR"; in 12..17 -> "BON APRÈS-MIDI"; else -> "BONSOIR" }
+    }
 
     Box(
-        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF10243A), Night, Color(0xFF050B13))))
+        Modifier.fillMaxSize().background(
+            Brush.verticalGradient(listOf(BackgroundTop, Color(0xFF0B1929), BackgroundBottom))
+        )
     ) {
+        Box(
+            Modifier.align(Alignment.TopEnd).padding(top = 90.dp, end = (-90).dp)
+                .size(230.dp).clip(CircleShape)
+                .background(Brush.radialGradient(listOf(AccentBlue.copy(alpha = 0.13f), Color.Transparent)))
+        )
         Column(
-            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp)
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp)
         ) {
             Row(
-                Modifier.fillMaxWidth().padding(top = 18.dp),
+                Modifier.fillMaxWidth().padding(top = 15.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
-                    Text("DALZON", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 4.sp)
-                    Text("HOME", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 5.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(42.dp).clip(RoundedCornerShape(14.dp))
+                            .background(Brush.linearGradient(listOf(Accent, AccentBlue))),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("D", color = Color(0xFF071521), fontSize = 25.sp, fontWeight = FontWeight.Black)
+                    }
+                    Spacer(Modifier.width(11.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy((-2).dp)) {
+                        Text("DALZON", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
+                        Text("HOME", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
+                    }
                 }
-                Surface(color = Color.White.copy(alpha = 0.07f), shape = CircleShape) {
-                    Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Wifi, contentDescription = "Réseau", tint = Cyan, modifier = Modifier.size(15.dp))
+                Surface(
+                    color = Color.White.copy(alpha = 0.07f), shape = CircleShape,
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.07f))
+                ) {
+                    Row(Modifier.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Wifi, contentDescription = "Réseau", tint = Accent, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(7.dp))
-                        Text("YOUR SPACE", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+                        Text("CONNECTED", color = TextMuted, fontSize = 9.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
                     }
                 }
             }
 
-            Spacer(Modifier.height(42.dp))
-            Text(timeText, color = Color.White, fontSize = 68.sp, fontWeight = FontWeight.Light, letterSpacing = (-3).sp)
-            Text(dateText, color = Muted, fontSize = 14.sp)
-            Spacer(Modifier.height(26.dp))
-
-            Surface(color = Color.White.copy(alpha = 0.07f), shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Search, contentDescription = null, tint = Cyan)
-                    Spacer(Modifier.width(12.dp))
-                    BasicTextField(
-                        value = query,
-                        onValueChange = { query = it; showAll = true },
-                        singleLine = true,
-                        textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
-                        modifier = Modifier.weight(1f),
-                        decorationBox = { inner ->
-                            Box {
-                                if (query.isEmpty()) Text("Rechercher une application...", color = Muted, fontSize = 14.sp)
-                                inner()
-                            }
-                        }
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(28.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(if (showAll || query.isNotEmpty()) "APPLICATIONS" else "ACCÈS RAPIDE", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                Text("${visibleApps.size} apps", color = Muted, fontSize = 11.sp)
-            }
-            Spacer(Modifier.height(16.dp))
-
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(4),
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp)
+            Spacer(Modifier.height(27.dp))
+            Surface(
+                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp),
+                color = Color.White.copy(alpha = 0.055f),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.09f))
             ) {
-                items(shownApps, key = { it.packageName }) { app ->
-                    AppTile(app) {
-                        packageManager.getLaunchIntentForPackage(app.packageName)?.let(context::startActivity)
+                Box {
+                    Box(
+                        Modifier.align(Alignment.CenterEnd).size(160.dp).clip(CircleShape)
+                            .background(Brush.radialGradient(listOf(Accent.copy(alpha = 0.16f), Color.Transparent)))
+                    )
+                    Column(Modifier.padding(horizontal = 22.dp, vertical = 20.dp)) {
+                        Text(greeting, color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.5.sp)
+                        Spacer(Modifier.height(4.dp))
+                        Text(timeText, color = Color.White, fontSize = 66.sp, fontWeight = FontWeight.Light, letterSpacing = (-3).sp)
+                        Text(dateText, color = TextMuted, fontSize = 13.sp)
+                        Spacer(Modifier.height(18.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(6.dp).clip(CircleShape).background(Accent))
+                            Spacer(Modifier.width(8.dp))
+                            Text("YOUR DAY. YOUR SPACE.", color = Color.White.copy(alpha = 0.72f), fontSize = 9.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.8.sp)
+                        }
                     }
                 }
             }
 
-            Row(Modifier.fillMaxWidth().padding(bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                NavigationTile(
-                    modifier = Modifier.weight(1f),
-                    icon = Icons.Default.Apps,
-                    label = if (showAll) "ACCUEIL" else "TOUTES LES APPS",
-                    selected = showAll
-                ) {
-                    showAll = !showAll
-                    query = ""
+            Spacer(Modifier.height(18.dp))
+            Surface(
+                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
+                color = Color.White.copy(alpha = 0.075f),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.07f))
+            ) {
+                Row(Modifier.height(56.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Search, contentDescription = null, tint = Accent, modifier = Modifier.size(21.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Box(Modifier.weight(1f)) {
+                        if (query.isEmpty()) Text("Rechercher une application", color = TextMuted, fontSize = 13.sp)
+                        BasicTextField(
+                            value = query, onValueChange = { query = it; showAll = true },
+                            singleLine = true, textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    AnimatedVisibility(visible = query.isNotEmpty(), enter = fadeIn(), exit = fadeOut()) {
+                        Icon(Icons.Default.Close, contentDescription = "Effacer", tint = TextMuted,
+                            modifier = Modifier.size(20.dp).clickable { query = "" })
+                    }
                 }
-                NavigationTile(
-                    modifier = Modifier.weight(1f),
-                    icon = Icons.Default.Settings,
-                    label = "PARAMÈTRES",
-                    selected = false
+            }
+
+            Spacer(Modifier.height(22.dp))
+            Row(
+                Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        if (query.isNotEmpty()) "RÉSULTATS" else if (showAll) "APPLICATIONS" else "VOS APPLICATIONS",
+                        color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp
+                    )
+                    Text("${visibleApps.size} applications disponibles", color = TextMuted, fontSize = 10.sp)
+                }
+                Text(if (showAll || query.isNotEmpty()) "AFFICHER" else "RAPIDE",
+                    color = Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+            }
+
+            Spacer(Modifier.height(14.dp))
+            if (shownApps.isEmpty()) {
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.Default.Apps, contentDescription = null, tint = TextMuted, modifier = Modifier.size(34.dp))
+                        Spacer(Modifier.height(10.dp))
+                        Text(if (query.isEmpty()) "Aucune application détectée" else "Aucun résultat", color = TextMuted, fontSize = 13.sp)
+                    }
+                }
+            } else {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(4), modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(bottom = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(9.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    context.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
+                    items(shownApps, key = { it.packageName }) { app ->
+                        AppTile(app) { packageManager.getLaunchIntentForPackage(app.packageName)?.let(context::startActivity) }
+                    }
+                }
+            }
+
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 9.dp),
+                shape = RoundedCornerShape(23.dp), color = Color(0xFF182B40).copy(alpha = 0.94f),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.09f))
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically
+                ) {
+                    DockAction(Icons.Default.Apps, if (showAll) "ACCUEIL" else "APPLICATIONS", showAll) {
+                        showAll = !showAll
+                        query = ""
+                    }
+                    DockAction(Icons.Default.Settings, "RÉGLAGES", false) {
+                        context.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
+                    }
                 }
             }
             Text(
-                "A NEW WAY TO EXPERIENCE YOUR PHONE",
-                color = Muted.copy(alpha = 0.65f),
-                fontSize = 8.sp,
-                letterSpacing = 2.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
+                "DALZON HOME  •  A NEW WAY TO EXPERIENCE YOUR PHONE",
+                color = TextMuted.copy(alpha = 0.58f), fontSize = 8.sp, letterSpacing = 1.1.sp,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 7.dp)
             )
         }
     }
@@ -208,37 +280,41 @@ private fun HomeScreen() {
 @Composable
 private fun AppTile(app: LaunchableApp, onClick: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 5.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(vertical = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        AndroidView(
-            factory = { ImageView(it).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setImageDrawable(app.icon) } },
-            update = { it.setImageDrawable(app.icon) },
-            modifier = Modifier.size(48.dp)
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(app.label, color = Color.White, fontSize = 10.sp, maxLines = 1, textAlign = TextAlign.Center)
+        Box(
+            Modifier.size(61.dp).clip(RoundedCornerShape(20.dp))
+                .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.105f), Color.White.copy(alpha = 0.035f))))
+                .padding(7.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            AndroidView(
+                factory = { ImageView(it).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setImageDrawable(app.icon) } },
+                update = { it.setImageDrawable(app.icon) }, modifier = Modifier.fillMaxSize()
+            )
+        }
+        Spacer(Modifier.height(7.dp))
+        Text(app.label, color = Color.White.copy(alpha = 0.92f), fontSize = 10.sp,
+            maxLines = 1, textAlign = TextAlign.Center, fontWeight = FontWeight.Medium)
     }
 }
 
 @Composable
-private fun NavigationTile(
-    modifier: Modifier = Modifier,
+private fun DockAction(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    Surface(
-        modifier = modifier.height(58.dp).clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        color = if (selected) Cyan.copy(alpha = 0.16f) else Panel.copy(alpha = 0.85f),
-        border = BorderStroke(1.dp, if (selected) Cyan.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.06f))
+    Row(
+        modifier = Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick)
+            .background(if (selected) Accent.copy(alpha = 0.13f) else Color.Transparent)
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-            Icon(icon, contentDescription = null, tint = Cyan, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(label, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
-        }
+        Icon(icon, contentDescription = null, tint = Accent, modifier = Modifier.size(19.dp))
+        Spacer(Modifier.width(9.dp))
+        Text(label, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
     }
 }
