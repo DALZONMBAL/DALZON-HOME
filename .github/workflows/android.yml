@@ -13,6 +13,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      DALZON_KEYSTORE_BASE64: ${{ secrets.DALZON_KEYSTORE_BASE64 }}
+      DALZON_KEYSTORE_PASSWORD: ${{ secrets.DALZON_KEYSTORE_PASSWORD }}
+      DALZON_KEY_ALIAS: ${{ secrets.DALZON_KEY_ALIAS }}
+      DALZON_KEY_PASSWORD: ${{ secrets.DALZON_KEY_PASSWORD }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,24 +40,21 @@ jobs:
           if-no-files-found: error
 
       - name: Prepare persistent signing key
-        if: ${{ github.event_name != 'pull_request' && secrets.DALZON_KEYSTORE_BASE64 != '' }}
+        if: ${{ github.event_name != 'pull_request' && env.DALZON_KEYSTORE_BASE64 != '' }}
         env:
-          KEYSTORE_BASE64: ${{ secrets.DALZON_KEYSTORE_BASE64 }}
+          KEYSTORE_BASE64: ${{ env.DALZON_KEYSTORE_BASE64 }}
         run: |
           mkdir -p app/signing
           echo "$KEYSTORE_BASE64" | base64 --decode > app/signing/dalzon-home-upload.jks
 
       - name: Build signed release APK
-        if: ${{ github.event_name != 'pull_request' && secrets.DALZON_KEYSTORE_BASE64 != '' && secrets.DALZON_KEYSTORE_PASSWORD != '' && secrets.DALZON_KEY_ALIAS != '' && secrets.DALZON_KEY_PASSWORD != '' }}
+        if: ${{ github.event_name != 'pull_request' && env.DALZON_KEYSTORE_BASE64 != '' && env.DALZON_KEYSTORE_PASSWORD != '' && env.DALZON_KEY_ALIAS != '' && env.DALZON_KEY_PASSWORD != '' }}
         env:
           DALZON_KEYSTORE_PATH: signing/dalzon-home-upload.jks
-          DALZON_KEYSTORE_PASSWORD: ${{ secrets.DALZON_KEYSTORE_PASSWORD }}
-          DALZON_KEY_ALIAS: ${{ secrets.DALZON_KEY_ALIAS }}
-          DALZON_KEY_PASSWORD: ${{ secrets.DALZON_KEY_PASSWORD }}
         run: gradle assembleRelease
 
       - name: Upload signed release APK
-        if: ${{ github.event_name != 'pull_request' && secrets.DALZON_KEYSTORE_BASE64 != '' && secrets.DALZON_KEYSTORE_PASSWORD != '' && secrets.DALZON_KEY_ALIAS != '' && secrets.DALZON_KEY_PASSWORD != '' }}
+        if: ${{ github.event_name != 'pull_request' && env.DALZON_KEYSTORE_BASE64 != '' && env.DALZON_KEYSTORE_PASSWORD != '' && env.DALZON_KEY_ALIAS != '' && env.DALZON_KEY_PASSWORD != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: DALZON-HOME-update-apk
