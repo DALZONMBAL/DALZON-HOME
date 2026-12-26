@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fc">
+  <meta name="description" content="DALZON HOME — une expérience d’écran d’accueil Android conçue par DALZON. Découvrez le projet et suivez la publication officielle.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DALZON HOME — Votre téléphone, votre expérience">
+  <meta property="og:description" content="Une expérience Android originale, conçue par DALZON.">
+  <meta property="og:url" content="https://home.dalzonshule.com/">
+  <title>DALZON HOME — Votre téléphone, votre expérience</title>
+  <style>
+    :root{color-scheme:light;--ink:#10213a;--muted:#60718a;--blue:#1677e8;--cyan:#46c7f4;--line:#e5edf6;--paper:#fff}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f5f8fc;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+    a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
+    header{height:76px;display:flex;align-items:center;border-bottom:1px solid rgba(215,226,239,.8);background:rgba(255,255,255,.78);backdrop-filter:blur(16px);position:sticky;top:0;z-index:5}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:.08em}
+    .mark{width:39px;height:39px;border-radius:13px;background:linear-gradient(145deg,#0b2851,#1686ec 72%,#64d5fa);display:grid;place-items:center;color:#fff;box-shadow:0 8px 20px #1677e833}
+    .mark svg{width:23px}.navlinks{display:flex;align-items:center;gap:26px;color:#50627a;font-size:14px;font-weight:650}.navlinks a:hover{color:var(--blue)}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border-radius:999px;background:#eaf4ff;color:#1269cb;font-size:13px;font-weight:750}
+    .hero{padding:82px 0 76px;overflow:hidden;background:radial-gradient(ellipse at 78% 30%,#d9efff 0,transparent 34%),linear-gradient(180deg,#f9fbfe,#f1f6fc)}
+    .heroGrid{display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:48px}.eyebrow{color:#1677e8;font-size:12px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+    h1{font-size:clamp(42px,6vw,70px);line-height:1.04;letter-spacing:-.055em;margin:18px 0 20px;max-width:650px}
+    .lead{font-size:18px;color:var(--muted);max-width:590px;margin:0 0 28px}.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 20px;border-radius:14px;font-weight:800;font-size:14px;border:1px solid transparent}
+    .primary{background:linear-gradient(120deg,#1269d3,#1a91ed);color:#fff;box-shadow:0 12px 24px #1677e82b}
+    .secondary{background:#fff;border-color:#dce7f3;color:#29415e}
+    .disabled{background:#e9eef5;color:#6f8096;cursor:not-allowed;border-color:#e0e7ef}
+    .micro{font-size:12px;color:#718198;margin-top:13px}
+    .visual{min-height:440px;display:grid;place-items:center;position:relative}
+    .glow{position:absolute;width:340px;height:340px;border-radius:50%;background:#9bdcff88;filter:blur(36px)}
+    .phone{position:relative;width:232px;height:420px;border:8px solid #14243a;border-radius:38px;background:linear-gradient(155deg,#07172f,#0d315b 60%,#126cb2);box-shadow:0 32px 65px #18395a35;overflow:hidden;padding:22px 15px;color:#fff}
+    .phone:before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:70px;height:17px;border-radius:20px;background:#071426}
+    .phoneTop{display:flex;justify-content:space-between;font-size:10px;opacity:.8;margin:8px 3px 32px}.clock{font-size:42px;font-weight:300;letter-spacing:-2px;text-align:center;line-height:1.1}.date{text-align:center;font-size:10px;color:#b8d7f2;margin:7px 0 28px}
+    .search{height:33px;border-radius:11px;background:#ffffff1b;border:1px solid #ffffff26;margin-bottom:19px;font-size:10px;color:#c5d9ec;display:flex;align-items:center;padding:0 11px}
+    .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:15px 9px}.appIcon{height:35px;width:35px;border-radius:12px;margin:auto;background:linear-gradient(145deg,#65d8fa,#1678e7);box-shadow:0 6px 14px #0003}.app:nth-child(2) .appIcon{background:linear-gradient(145deg,#b5e6ff,#557be9)}.app:nth-child(3) .appIcon{background:linear-gradient(145deg,#f5cf79,#ed8b4c)}.app:nth-child(4) .appIcon{background:linear-gradient(145deg,#a9edc9,#1ca77b)}.app:nth-child(5) .appIcon{background:linear-gradient(145deg,#e5c3ff,#9256df)}.app:nth-child(6) .appIcon{background:linear-gradient(145deg,#ffb9c7,#e65b82)}.app span{display:block;text-align:center;font-size:8px;color:#dceafa;margin-top:5px}
+    .dock{position:absolute;bottom:17px;left:16px;right:16px;height:49px;border-radius:17px;background:#ffffff20;border:1px solid #ffffff25;display:flex;align-items:center;justify-content:space-evenly}.dock i{width:25px;height:25px;border-radius:9px;background:#d8f4ff}
+    .float{position:absolute;background:#fff;border:1px solid #e5edf6;border-radius:16px;padding:13px 16px;box-shadow:0 15px 35px #294a6c17;font-size:12px;color:#526780}.float strong{display:block;color:#142b48;font-size:13px}.float.one{top:65px;right:0}.float.two{bottom:55px;left:0}
+    section{padding:76px 0}.sectionHead{text-align:center;max-width:650px;margin:0 auto 38px}.sectionHead h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.04em;line-height:1.15;margin:12px 0}.sectionHead p{color:var(--muted);margin:0}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:25px;box-shadow:0 10px 30px #183b5c08}.ico{width:43px;height:43px;border-radius:14px;background:#eaf4ff;color:#1677e8;display:grid;place-items:center;font-size:20px;margin-bottom:17px}.card h3{margin:0 0 8px;font-size:17px}.card p{margin:0;color:var(--muted);font-size:14px}
+    .band{background:#102846;color:#fff;border-radius:26px;padding:38px 42px;display:flex;align-items:center;justify-content:space-between;gap:30px}.band h2{font-size:clamp(24px,4vw,34px);line-height:1.15;margin:0 0 9px;letter-spacing:-.035em}.band p{margin:0;color:#c3d4e7;font-size:14px;max-width:620px}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.step{padding:22px;border:1px solid var(--line);border-radius:18px;background:#fff}.num{font-size:12px;font-weight:900;color:#1680e8;letter-spacing:.1em}.step h3{font-size:16px;margin:8px 0}.step p{font-size:13px;color:var(--muted);margin:0}
+    footer{border-top:1px solid var(--line);padding:28px 0;color:#687b93;font-size:13px}.foot{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}.foot strong{color:#19314e}
+    @media(max-width:800px){.hero{padding:58px 0 40px}.heroGrid{grid-template-columns:1fr;gap:20px}.visual{min-height:420px}.float.one{right:2%}.float.two{left:2%}.cards,.steps{grid-template-columns:1fr}.band{align-items:flex-start;flex-direction:column}.navlinks{display:none}}
+    @media(max-width:420px){.wrap{width:min(100% - 28px,1120px)}.phone{transform:scale(.9)}.visual{min-height:390px}.hero h1{font-size:43px}}
+  </style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="brand" href="#" aria-label="DALZON HOME accueil"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 10.5 12 4l8 6.5V20h-6v-6h-4v6H4z"/></svg></span><span>DALZON <span style="color:#1680e8">HOME</span></span></a>
+  <nav class="navlinks"><a href="#experience">L'expérience</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#installation">Installation</a></nav>
+  <a class="pill" href="https://dalzonentreprise.dalzonshule.com/">Par DALZON</a>
+</div></header>
+<main>
+  <section class="hero">
+    <div class="wrap heroGrid">
+      <div>
+        <div class="eyebrow">L'expérience Android signée DALZON</div>
+        <h1>Votre téléphone.<br><span style="color:#1677e8">Votre expérience.</span></h1>
+        <p class="lead">Découvrez DALZON HOME, un écran d'accueil Android conçu pour rendre l'accès à vos applications plus simple, rapide et agréable.</p>
+        <div class="actions">
+          <span class="btn disabled" aria-disabled="true">Téléchargement bientôt disponible</span>
+          <a class="btn secondary" href="#experience">Découvrir le projet <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="micro">Version du projet : 1.1.0 · Android 8.0 et versions ultérieures · APK officiel en préparation</p>
+      </div>
+      <div class="visual" aria-label="Aperçu illustratif de l'écran DALZON HOME">
+        <div class="glow"></div>
+        <div class="float one"><strong>Une interface claire</strong>Vos applications, à portée de main.</div>
+        <div class="phone">
+          <div class="phoneTop"><span>09:41</span><span>● ● ▰</span></div>
+          <div class="clock">09:41</div><div class="date">Bienvenue dans votre espace</div>
+          <div class="search">⌕ &nbsp; Rechercher une application</div>
+          <div class="apps">
+            <div class="app"><div class="appIcon"></div><span>App 1</span></div><div class="app"><div class="appIcon"></div><span>App 2</span></div><div class="app"><div class="appIcon"></div><span>App 3</span></div><div class="app"><div class="appIcon"></div><span>App 4</span></div>
+            <div class="app"><div class="appIcon"></div><span>App 5</span></div><div class="app"><div class="appIcon"></div><span>App 6</span></div><div class="app"><div class="appIcon"></div><span>App 7</span></div><div class="app"><div class="appIcon"></div><span>App 8</span></div>
+          </div><div class="dock"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="float two"><strong>Conçu pour Android</strong>Une application native, sans compte requis.</div>
+      </div>
+    </div>
+  </section>
+  <section id="experience"><div class="wrap">
+    <div class="sectionHead"><div class="eyebrow">Une nouvelle façon d'utiliser son écran d'accueil</div><h2>Simple à prendre en main.<br>Naturel au quotidien.</h2><p>DALZON HOME est un lanceur Android indépendant. Il organise l'accès aux applications installées sans remplacer Android ni les réglages du téléphone.</p></div>
+    <div class="cards">
+      <article class="card"><div class="ico">⌕</div><h3>Retrouvez vos applications</h3><p>Accédez aux applications installées et recherchez-les facilement par leur nom.</p></article>
+      <article class="card"><div class="ico">◫</div><h3>Un écran organisé</h3><p>Une grille d'applications adaptable, une zone de favoris et une présentation claire.</p></article>
+      <article class="card"><div class="ico">◷</div><h3>Les informations utiles</h3><p>L'heure et la date sont visibles directement sur votre écran d'accueil.</p></article>
+    </div>
+  </div></section>
+  <section id="fonctionnalites" style="padding-top:0"><div class="wrap">
+    <div class="band"><div><h2>Une identité technologique signée DALZON.</h2><p>DALZON HOME est développé avec Kotlin et Jetpack Compose pour Android. Le projet privilégie une expérience native, légère et pensée pour les téléphones compatibles.</p></div><a class="btn" style="background:#fff;color:#155da9;white-space:nowrap" href="https://dalzonentreprise.dalzonshule.com/">Découvrir DALZON</a></div>
+  </div></section>
+  <section id="installation"><div class="wrap">
+    <div class="sectionHead"><div class="eyebrow">Quand l'APK officiel sera publié</div><h2>Installation en quelques étapes</h2><p>La version téléchargeable sera mise à disposition ici après validation de sa signature et de son paquet Android.</p></div>
+    <div class="steps">
+      <article class="step"><div class="num">ÉTAPE 01</div><h3>Télécharger l'APK officiel</h3><p>Le bouton de téléchargement sera activé lorsque le fichier stable sera prêt.</p></article>
+      <article class="step"><div class="num">ÉTAPE 02</div><h3>Installer l'application</h3><p>Suivez les indications Android affichées à l'écran pour terminer l'installation.</p></article>
+      <article class="step"><div class="num">ÉTAPE 03</div><h3>Choisir DALZON HOME</h3><p>Dans le choix de l'application d'accueil, sélectionnez DALZON HOME si vous souhaitez l'utiliser par défaut.</p></article>
+    </div>
+  </div></section>
+</main>
+<footer><div class="wrap foot"><div><strong>DALZON HOME</strong> · Une création DALZON ENTREPRISE</div><div><a href="https://dalzonentreprise.dalzonshule.com/">Site officiel</a> · <a href="mailto:dalzonmbal@gmail.com">Contact</a></div><div>© <span id="year">2026</span> DALZON. Tous droits réservés.</div></div></footer>
+<script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+</body></html>
